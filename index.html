@@ -62,14 +62,14 @@ section>img{display:block;margin:12px auto}
 <section data-page="shop" hidden><h2>Shop</h2><p class="mut" id="where"></p><div class="grid" id="items"></div><p id="none" hidden>No figures found.</p></section>
 <section data-page="custom" hidden><h1>Choose your own design</h1><p class="mut">Cash on delivery.</p><form class="card" id="qt" name="quote" method="post">
 <p hidden><label>Leave empty<input name="bot-field"></label></p>
-<label>Name<input name="name" required></label><label>Phone or WhatsApp<input name="phone" required type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"></label>
-<label>Describe your figure<textarea name="details" rows="4" required></textarea></label>
-<p class="mut">Want to share a reference photo? Send it to us on Instagram: <a href="https://instagram.com/poparchive.eg" target="_blank" rel="noopener">@poparchive.eg</a></p>
+<label>Name<input name="name" dir="auto" required></label><label>Phone or WhatsApp<input name="phone" required type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"></label>
+<label>Describe your figure<textarea name="details" dir="auto" rows="4" required></textarea></label>
+<label>Reference photo<input id="qph" name="photo" type="file" accept="image/*" required></label><div id="qpv" hidden><img id="qpi" alt="Your reference photo" style="width:96px;height:96px;object-fit:cover;border-radius:8px"><button type="button" class="alt" id="qpx">Remove photo</button></div>
 <button>Request a quote</button><p role="status"></p></form></section>
 <section data-page="cart" hidden><h2>Cart and checkout</h2><div class="card"><div id="lines"></div>
 <form id="ord" name="order" method="post">
 <p hidden><label>Leave empty<input name="bot-field"></label></p>
-<label>Name<input name="name" required></label><label>Phone number<input name="phone" required type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"></label><label>Email address<input name="email" required type="email" autocomplete="email"></label><label>Delivery address<textarea name="address" required maxlength="1000"></textarea></label>
+<label>Name<input name="name" dir="auto" required></label><label>Phone number<input name="phone" required type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"></label><label>Email address<input name="email" required type="email" autocomplete="email"></label><label>Delivery address<textarea name="address" dir="auto" lang="ar" required maxlength="1000" placeholder="العنوان بالتفصيل / Full address"></textarea></label>
 <p>Payment: <b>cash on delivery</b></p>
 <p>Delivery within <b>3-5 business days</b></p>
 <p class="mut" id="hint"></p>
@@ -130,6 +130,8 @@ const VER="v6",DBG=/[?&]debug/.test(location.search);const errTxt=e=>[e.code,e.m
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),okPhone=v=>/^01\d{9}$/.test(v);
 const reason=m=>/phone/i.test(m)?"your phone number isn't correct":/email/i.test(m)?"your email address isn't correct":/address/i.test(m)?"your delivery address is too short":"";
 const MAIL=(subject,fields)=>fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(Object.assign({access_key:"7beb2957-7ded-4755-b1bc-10ccdc19cc54",subject,from_name:"POP! Archive website"},fields))}).then(r=>r.json()).then(j=>({ok:!!j.success,msg:j.message||""})).catch(e=>({ok:false,msg:String(e&&e.name||"error")+": "+String(e&&e.message||"")}));
+const shrink=file=>new Promise((ok,no)=>{if(!/^image\//.test(file.type)){no(new Error("Please choose a photo (JPG or PNG)."));return}const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error("Could not read this photo.")),"image/jpeg",.82)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read this photo. Try another one."))};im.src=u});
+const UP=async blob=>{if(!SB)return{err:"service not loaded"};try{const p=crypto.randomUUID()+".jpg",{error}=await SB.storage.from("references").upload(p,blob,{contentType:"image/jpeg"});if(error)return{err:errTxt(error)||"upload failed"};return{url:SB.storage.from("references").getPublicUrl(p).data.publicUrl}}catch(e){return{err:String(e&&e.message||e)}}};
 const DB=async(t,row)=>{if(!SB)return "accounts service not loaded";try{const {error}=await SB.from(t).insert(row);if(error){console.error(t+" error",JSON.stringify(error));return errTxt(error)||"unknown error"}return ""}catch(e){return String(e&&e.name||"error")+": "+String(e&&e.message||"")}};
 const dbg=(why,m)=>DBG?" [debug "+VER+": saved="+(!why)+", email="+m.ok+(m.msg?" ("+m.msg+")":"")+(why?", db error: "+why:"")+"]":"";
 const nm=u=>(u.user_metadata&&u.user_metadata.name)||u.email;
@@ -168,12 +170,19 @@ const [why,m]=await Promise.all([DB("orders",row),MAIL("New POP! Archive order"+
 const ok=!why,sent=m.ok;b.disabled=false;
 if(ok||sent){ev("purchase",{transaction_id:id||String(Date.now()),currency:"EGP",value:total,shipping:75,items:items.map(i=>({item_name:i.name,price:i.price,quantity:i.qty}))});C.fill(0);f.reset();draw();prefill();s.textContent="Thank you! Your order"+(id?" ("+id.slice(0,8).toUpperCase()+")":"")+" was placed. Payment is cash on delivery and delivery takes 3-5 business days. We will contact you to confirm."+dbg(why,m);if(user)refresh()}
 else s.textContent="Sorry, your order was not placed"+(reason(why)?": "+reason(why)+". Please check it and try again.":". Please try again, or contact us on Instagram."+(why?" ("+why+")":"")+" ["+VER+"]")+dbg(why,m)};
+$("qph").onchange=()=>{const x=$("qph").files[0];if(x&&/^image\//.test(x.type)){$("qpi").src=URL.createObjectURL(x);$("qpv").hidden=false}else{$("qpv").hidden=true}};$("qpx").onclick=()=>{$("qph").value="";$("qpv").hidden=true};
 $("qt").onsubmit=async e=>{e.preventDefault();const f=e.target,s=f.querySelector("[role=status]"),b=f.querySelector("button");if(f.querySelector("[name=bot-field]").value)return;const q=v=>f.querySelector("[name="+v+"]").value.trim();
 if(!okPhone(q("phone"))){s.textContent="Sorry, your request was not sent: your phone number isn't correct. It must be exactly 11 digits starting with 01, with no spaces or symbols.";return}
-b.disabled=true;s.textContent="Sending...";
-const [why,m]=await Promise.all([DB("quotes",{user_id:user?user.id:null,name:q("name"),phone:q("phone"),details:q("details")}),MAIL("New custom design request",{name:q("name"),phone:q("phone"),details:q("details"),account:user?user.email:"guest"})]);
+const pf=$("qph").files[0];if(!pf){s.textContent="Sorry, your request was not sent: please add a reference photo.";return}
+b.disabled=true;let purl="";
+if(pf){s.textContent="Uploading photo...";let bl;try{bl=await shrink(pf)}catch(x){b.disabled=false;s.textContent="Sorry, your request was not sent: "+x.message;return}
+const r=await UP(bl);if(r.err){b.disabled=false;s.textContent="Sorry, your request was not sent: your photo could not be uploaded ("+r.err+"). Please remove the photo or try another one.";return}purl=r.url}
+s.textContent="Sending...";
+const row={user_id:user?user.id:null,name:q("name"),phone:q("phone"),details:q("details")};if(purl)row.photo_url=purl;
+const mf={name:q("name"),phone:q("phone"),details:q("details"),account:user?user.email:"guest"};if(purl)mf.reference_photo=purl;
+const [why,m]=await Promise.all([DB("quotes",row),MAIL("New custom design request"+(purl?" (with photo)":""),mf)]);
 b.disabled=false;
-if(!why||m.ok){ev("generate_lead",{currency:"EGP"});s.textContent=dbg(why,m).trim();f.reset();$("pop").hidden=false;$("popx").focus()}
+if(!why||m.ok){ev("generate_lead",{currency:"EGP"});s.textContent=dbg(why,m).trim();f.reset();$("qpv").hidden=true;$("pop").hidden=false;$("popx").focus()}
 else s.textContent="Sorry, your request was not sent"+(reason(why)?": "+reason(why)+". Please check it and try again.":". Please try again, or contact us on Instagram."+(why?" ("+why+")":"")+" ["+VER+"]")+dbg(why,m)};
 const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";sc.async=true;
 sc.onload=()=>{try{SB=window.supabase.createClient(SBU,SBK,{global:{fetch:(u,o)=>{o=Object.assign({},o);const hd={};try{new Headers(o.headers).forEach((v,k)=>{hd[k]=v})}catch(x){}o.headers=hd;delete o.signal;return fetch(String(u),o)}}});SB.auth.onAuthStateChange((ev,ss)=>{user=ss?ss.user:null;setTimeout(refresh,0)})}catch(x){console.error(x)}};

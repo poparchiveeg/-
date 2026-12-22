@@ -166,6 +166,7 @@ $("ord").onsubmit=async e=>{e.preventDefault();const f=e.target,s=f.querySelecto
 if(f.querySelector("[name=bot-field]").value)return;
 const items=[];C.forEach((c,i)=>{if(!c)return;const vs=Object.entries(CV[i]).filter(e=>e[1]>0);(vs.length?vs:[[null,c]]).forEach(([v,n])=>items.push({name:P[i][0]+(v?" ("+v+")":""),price:P[i][1],qty:n}))});
 if(!items.length){s.textContent="Your cart is empty.";return}
+if(window.PROMO)PROMO.add(items);
 const q=v=>f.querySelector("[name="+v+"]").value.trim();
 if(!okEmail(q("email"))){s.textContent="Sorry, your order was not placed: your email address isn't correct. Please check it and try again.";return}
 if(!okPhone(q("phone"))){s.textContent="Sorry, your order was not placed: your phone number isn't correct. It must be exactly 11 digits starting with 01, with no spaces or symbols.";return}
@@ -197,6 +198,47 @@ const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@
 sc.onload=()=>{try{SB=window.supabase.createClient(SBU,SBK,{global:{fetch:(u,o)=>{o=Object.assign({},o);const hd={};try{new Headers(o.headers).forEach((v,k)=>{hd[k]=v})}catch(x){}o.headers=hd;delete o.signal;return fetch(String(u),o)}}});SB.auth.onAuthStateChange((ev,ss)=>{user=ss?ss.user:null;setTimeout(refresh,0)})}catch(x){console.error(x)}};
 document.head.append(sc);
 addEventListener("hashchange",route);route();
-</script><div id="htpop" role="dialog" aria-modal="true" aria-labelledby="htt" hidden><div class="hb"><button type="button" class="hx" aria-label="Close">&times;</button><span class="hr">Limited edition</span><div class="hi"><img alt="Big Toothless figure from How to Train Your Dragon" width="190" height="190"></div><h2 id="htt">How to Train Your Dragon</h2><p class="hs">Our brand new limited edition line has landed:<br><b>Toothless, Light Fury, Hiccup</b> and dragon bundles.</p><a class="hcta" href="#shop-httyd">Explore the collection</a><button type="button" class="hl">Maybe later</button><i class="em e1"></i><i class="em e2"></i><i class="em e3"></i><i class="em e4"></i><i class="em e5"></i><i class="em e6"></i></div></div>
-<script>(function(){var p=document.getElementById("htpop");if(!p)return;var k=P.find(function(x){return x[0]==="Big Toothless"});if(k&&k[4])p.querySelector("img").src=k[4];function shut(){p.hidden=true;try{sessionStorage.setItem("htSeen","1")}catch(e){}}p.querySelector(".hx").onclick=shut;p.querySelector(".hl").onclick=shut;p.querySelector(".hcta").addEventListener("click",shut);p.addEventListener("click",function(e){if(e.target===p)shut()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden)shut()});var seen=false;try{seen=!!sessionStorage.getItem("htSeen")}catch(e){}if(!seen)setTimeout(function(){if(/^#?(home)?$/.test(location.hash)){p.hidden=false;p.querySelector(".hcta").focus()}},900)})();</script>
+</script><style>
+#bfpop{position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.82)}
+#bfpop[hidden]{display:none}
+#bfpop .bx{position:relative;width:100%;max-width:380px;max-height:100%;overflow:auto;box-sizing:border-box;padding:28px 22px 18px;text-align:center;color:#e9f4f1;background:linear-gradient(160deg,#0a141d,#15293a 55%,#0f2a22);border:2px solid #7ed957;border-radius:20px;box-shadow:0 0 40px rgba(126,217,87,.45);animation:bfin .5s cubic-bezier(.2,1.3,.4,1)}
+#bfpop .tg{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#f0a04b,#ffd27a);color:#2a1503;font:700 .7rem Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#bfpop img{display:block;width:160px;height:160px;object-fit:cover;border-radius:50%;border:4px solid #7ed957;margin:16px auto 10px}
+#bfpop h2{margin:6px 0;font-size:1.5rem;line-height:1.2;color:#9be564}
+#bfpop p{margin:0 0 10px;font-size:.95rem;line-height:1.5;color:#cfe3e2}
+#bfpop .tm{font:700 1.7rem Jost,sans-serif;color:#ffd27a;font-variant-numeric:tabular-nums}
+#bfpop .go{display:block;padding:13px 18px;border-radius:999px;background:linear-gradient(90deg,#7ed957,#b6f06a);color:#08210d;text-decoration:none;font:700 .85rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#bfpop button{font-family:Jost,sans-serif;background:none;border:0;color:#8fb0b8}
+#bfpop .lt{margin-top:4px;padding:6px 10px;font-size:.75rem;text-decoration:underline}
+#bfpop .x{position:absolute;top:8px;right:10px;margin:0;padding:4px 10px;color:#e9f4f1;font-size:1.6rem;line-height:1}
+.cl.freegift b{color:#3f8f2a}
+@keyframes bfin{from{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){#bfpop .bx{animation:none}}
+</style>
+<div id="bfpop" role="dialog" aria-modal="true" aria-labelledby="bft" hidden><div class="bx"><button type="button" class="x" aria-label="Close">&times;</button><span class="tg">Limited time offer</span><img alt="Toothless mini figure"><h2 id="bft">Free Toothless mini figure!</h2><p>Buy a <b>Hiccup</b> figure and get a Toothless mini figure <b>free</b>, one with every Hiccup you purchase.</p><p>Ends at <b>3:00 AM</b> Egypt time<br><span class="tm"></span></p><a class="go" href="#shop-httyd">Shop Hiccup</a><button type="button" class="lt">Maybe later</button></div></div>
+<script>
+/* Limited offer: 1 free Toothless mini figure per Hiccup. To run it again, change END (Egypt time, +02:00 in winter). */
+window.PROMO=(function(){
+var END=Date.parse("2026-12-23T03:00:00+02:00"),NAME="FREE Toothless (mini figure)";
+function on(){return Date.now()<END}
+function idx(n){return P.findIndex(function(x){return x[0]===n})}
+function qty(){var h=idx("Hiccup");return on()&&h>=0?C[h]||0:0}
+var base=draw;
+draw=function(){base();var n=qty();if(!n)return;var d=document.createElement("p");d.className="cl freegift";var t=P[idx("Toothless")];if(t&&t[4]){var m=document.createElement("img");m.src=t[4];m.alt="Toothless mini figure";d.append(m)}var s=document.createElement("span");s.innerHTML="Toothless (mini figure) × "+n+" <b>FREE</b>";d.append(s);document.getElementById("lines").append(d)};
+var p=document.getElementById("bfpop"),tm=p.querySelector(".tm"),was=on();
+function shut(){p.hidden=true;try{sessionStorage.setItem("bfSeen","1")}catch(e){}}
+function tick(){if(!on()){p.hidden=true;if(was){was=false;draw()}clearInterval(iv);return}var s=Math.floor((END-Date.now())/1000),z=function(v){return (v<10?"0":"")+v};tm.textContent=z(Math.floor(s/3600))+":"+z(Math.floor(s/60)%60)+":"+z(s%60)+" left"}
+var iv=setInterval(tick,1000);tick();
+p.querySelector(".x").onclick=shut;p.querySelector(".lt").onclick=shut;p.querySelector(".go").addEventListener("click",shut);
+p.addEventListener("click",function(e){if(e.target===p)shut()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden)shut()});
+var seen=false;try{seen=!!sessionStorage.getItem("bfSeen")}catch(e){}
+var t=P[idx("Toothless")];if(t&&t[4])p.querySelector("img").src=t[4];
+if(on()&&!seen)setTimeout(function(){if(on()){p.hidden=false;p.querySelector(".go").focus()}},600);
+draw();
+return{on:on,add:function(items){var n=qty();if(n)items.push({name:NAME,price:0,qty:n})}};
+})();
+</script>
+<div id="htpop" role="dialog" aria-modal="true" aria-labelledby="htt" hidden><div class="hb"><button type="button" class="hx" aria-label="Close">&times;</button><span class="hr">Limited edition</span><div class="hi"><img alt="Big Toothless figure from How to Train Your Dragon" width="190" height="190"></div><h2 id="htt">How to Train Your Dragon</h2><p class="hs">Our brand new limited edition line has landed:<br><b>Toothless, Light Fury, Hiccup</b> and dragon bundles.</p><a class="hcta" href="#shop-httyd">Explore the collection</a><button type="button" class="hl">Maybe later</button><i class="em e1"></i><i class="em e2"></i><i class="em e3"></i><i class="em e4"></i><i class="em e5"></i><i class="em e6"></i></div></div>
+<script>(function(){var p=document.getElementById("htpop");if(!p)return;var k=P.find(function(x){return x[0]==="Big Toothless"});if(k&&k[4])p.querySelector("img").src=k[4];function shut(){p.hidden=true;try{sessionStorage.setItem("htSeen","1")}catch(e){}}p.querySelector(".hx").onclick=shut;p.querySelector(".hl").onclick=shut;p.querySelector(".hcta").addEventListener("click",shut);p.addEventListener("click",function(e){if(e.target===p)shut()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden)shut()});var seen=false;try{seen=!!sessionStorage.getItem("htSeen")}catch(e){}if(!seen&&!(window.PROMO&&PROMO.on()))setTimeout(function(){if(/^#?(home)?$/.test(location.hash)){p.hidden=false;p.querySelector(".hcta").focus()}},900)})();</script>
 </body></html>
